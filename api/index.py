@@ -1,0 +1,10 @@
+"""Vercel entry point: serves the Django app in ../backend."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
+
+from config.wsgi import application  # noqa: E402
+
+app = application
