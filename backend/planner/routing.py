@@ -30,6 +30,7 @@ MAX_STAGE_MI = 850  # straight-line; safely under the server's 1,500 km
 STAGE_MI = 700  # road miles per stage on a long trip
 # How far to push a detour sideways, as a share of the straight-line distance.
 DETOURS = (0.08, -0.08, 0.18, -0.18)
+WIDE_DETOURS = DETOURS[2:]  # enough for long trips, where every route is several requests
 EXTRA_DETOURS = (0.30, -0.30)  # only when the first ones did not give three routes
 SLOWEST_VS_FASTEST = (1.35, 1.75)  # preferred limit, then the limit if we are short of routes
 SLOWNESS_WEIGHT = 2  # 10% slower counts as much as 20% more shared road
@@ -149,7 +150,9 @@ def _routes_through(places, load_lb, alternates=0):
     if sum(map(miles_between, places, places[1:])) <= MAX_STAGE_MI:
         return _valhalla(places, load_lb, alternates)
     stops = _stage_points(places)
-    return [join([_valhalla([a, b], load_lb)[0] for a, b in zip(stops, stops[1:])])]
+    with ThreadPoolExecutor(3) as pool:
+        stages = pool.map(lambda ends: _valhalla(ends, load_lb)[0], zip(stops, stops[1:]))
+        return [join(list(stages))]
 
 
 def _cells(route):
@@ -214,7 +217,7 @@ def find_routes(origin, destination, load_lb):
 
     with ThreadPoolExecutor(5) as pool:
         direct = pool.submit(_routes_through, [origin, destination], load_lb, 2)
-        sideways = [pool.submit(detour, s) for s in DETOURS]
+        sideways = [pool.submit(detour, s) for s in (DETOURS if straight <= MAX_STAGE_MI else WIDE_DETOURS)]
         candidates = direct.result() + [r for f in sideways for r in f.result()]
         chosen = choose_distinct(candidates)
         if len(chosen) < ROUTE_COUNT:

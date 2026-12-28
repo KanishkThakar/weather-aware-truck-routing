@@ -46,11 +46,13 @@ def search(text, limit=6):
         return hit
     for source in (_photon, _open_meteo):
         try:
-            places = {p["label"]: p for p in reversed(list(source(text, limit)))}
+            places = {}
+            for place in source(text, limit):
+                places.setdefault(place["label"], place)
         except (requests.RequestException, ValueError, LookupError) as e:
             log.warning("%s failed: %s", source.__name__, e)
             continue
-        result = list(reversed(places.values()))
+        result = list(places.values())
         cache.set(key, result, 24 * 3600)
         return result
     raise PlannerError("Place search is not available right now.", 502)

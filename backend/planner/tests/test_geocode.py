@@ -7,13 +7,19 @@ from django.test import SimpleTestCase
 from planner import geocode
 from planner.errors import PlannerError
 
+
+def feature(lat, lon, **properties):
+    return {"properties": properties, "geometry": {"coordinates": [lon, lat]}}
+
+
+RENO = {"name": "Reno", "state": "Nevada", "countrycode": "US"}
 PHOTON = {
     "features": [
-        {"properties": {"name": "Reno", "state": "Nevada", "countrycode": "US"}, "geometry": {"coordinates": [-119.8, 39.5]}},
-        {"properties": {"housenumber": "1", "street": "Main St", "city": "Reno"}, "geometry": {"coordinates": [-119.9, 39.6]}},
-        {"properties": {"name": "Reno", "state": "Nevada", "countrycode": "US"}, "geometry": {"coordinates": [0, 0]}},
+        feature(39.5, -119.8, **RENO),
+        feature(39.6, -119.9, housenumber="1", street="Main St", city="Reno"),
+        feature(0, 0, **RENO),
     ]
-}  # fmt: skip
+}
 OPEN_METEO = {
     "results": [
         {"name": "Reno", "admin1": "Nevada", "country_code": "US", "latitude": 39.5, "longitude": -119.8}
