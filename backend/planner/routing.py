@@ -32,8 +32,8 @@ MAX_STAGE_MI = 850  # straight-line; safely under the server's 1,500 km
 STAGE_MI = 700  # road miles per stage on a long trip
 # How far to push a detour sideways, as a share of the straight-line distance. Every detour is
 # a request to a shared public server, so the extra ones run only if we are short of routes.
-DETOURS = (0.14, -0.14)
-EXTRA_DETOURS = (0.07, -0.07, 0.28, -0.28)
+DETOURS = (0.08, -0.08)
+EXTRA_DETOURS = (0.18, -0.18, 0.30, -0.30)
 SLOWEST_VS_FASTEST = (1.35, 1.75)  # preferred limit, then the limit if we are short of routes
 SLOWNESS_WEIGHT = 2  # 10% slower counts as much as 20% more shared road
 SAME_ROAD_SHARE = 0.85  # more shared road than this is not a real alternative
