@@ -1,5 +1,6 @@
 import * as maplibregl from "maplibre-gl";
 import type { CanvasSource, GeoJSONSource, Map as MapLibre } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Checkpoint, Heatmap, Metric, Plan } from "./api";
 import { formatDayClock } from "./format";
@@ -7,6 +8,8 @@ import { HeatPainter } from "./heat";
 import { RoutePath, stretches } from "./path";
 import { label } from "./Results";
 import { LEVELS, levelColor, reasonFor } from "./risk";
+
+maplibregl.setWorkerUrl(workerUrl);
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 const EMPTY = { type: "FeatureCollection" as const, features: [] };

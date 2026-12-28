@@ -29,8 +29,10 @@ MAX_TRIP_MI = 3_500
 MAX_STAGE_MI = 850  # straight-line; safely under the server's 1,500 km
 STAGE_MI = 700  # road miles per stage on a long trip
 # How far to push a detour sideways, as a share of the straight-line distance.
-DETOUR_ROUNDS = ((0.18, -0.18), (0.08, -0.08, 0.30, -0.30))
+DETOURS = (0.08, -0.08, 0.18, -0.18)
+EXTRA_DETOURS = (0.30, -0.30)  # only when the first ones did not give three routes
 SLOWEST_VS_FASTEST = (1.35, 1.75)  # preferred limit, then the limit if we are short of routes
+SLOWNESS_WEIGHT = 2  # 10% slower counts as much as 20% more shared road
 SAME_ROAD_SHARE = 0.85  # more shared road than this is not a real alternative
 HIGHWAY = re.compile(r"(I|US) (\d+[A-Z]?)")
 
@@ -60,11 +62,6 @@ class Route:
 
     def hours_at(self, mile):
         return interpolate(mile, self.knot_miles, self.knot_hours)
-
-    @property
-    def name(self):
-        top = [road for road, miles in self.highways.most_common(2) if miles >= 0.1 * self.miles]
-        return "Via " + " and ".join(top) if top else "Local roads"
 
 
 def join(routes):
@@ -168,21 +165,36 @@ def _shared(cells, others):
 
 
 def choose_distinct(candidates, count=ROUTE_COUNT):
-    """The fastest route, then whichever others share the least road with those already chosen."""
+    """The fastest route, then the others that best balance new road against extra time."""
     pool = sorted(candidates, key=lambda r: r.hours)
     chosen, cells = pool[:1], {id(r): _cells(r) for r in pool}
     for limit in SLOWEST_VS_FASTEST:
         while len(chosen) < count:
             scored = [
-                (max(_shared(cells[id(r)], cells[id(c)]) for c in chosen), r.hours, r)
+                (shared + SLOWNESS_WEIGHT * (r.hours / pool[0].hours - 1), r)
                 for r in pool
-                if r not in chosen and r.hours <= limit * pool[0].hours
+                if r not in chosen
+                and r.hours <= limit * pool[0].hours
+                and (shared := max(_shared(cells[id(r)], cells[id(c)]) for c in chosen)) <= SAME_ROAD_SHARE
             ]
-            best = min(scored, key=lambda s: s[:2], default=None)
-            if best is None or best[0] > SAME_ROAD_SHARE:
+            if not scored:
                 break
-            chosen.append(best[2])
+            chosen.append(min(scored, key=lambda s: s[0])[1])
     return sorted(chosen, key=lambda r: r.hours)
+
+
+def names(routes):
+    """Each route's main highway, then the one that most sets it apart from the other routes."""
+    result = []
+    for route in routes:
+        others = [r.highways for r in routes if r is not route]
+        main = [road for road, miles in route.highways.most_common(1) if miles >= 0.1 * route.miles]
+        unique = {road: m - max((o[road] for o in others), default=0) for road, m in route.highways.items()}
+        special = max(unique, key=unique.get, default=None)
+        if special and special not in main and unique[special] >= 0.03 * route.miles:
+            main.append(special)
+        result.append("Via " + " and ".join(main) if main else "Local roads")
+    return result
 
 
 def find_routes(origin, destination, load_lb):
@@ -200,12 +212,12 @@ def find_routes(origin, destination, load_lb):
             log.info("detour %s skipped: %s", share, e.message)
             return []
 
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(5) as pool:
         direct = pool.submit(_routes_through, [origin, destination], load_lb, 2)
-        sideways = [pool.submit(detour, s) for s in DETOUR_ROUNDS[0]]
+        sideways = [pool.submit(detour, s) for s in DETOURS]
         candidates = direct.result() + [r for f in sideways for r in f.result()]
         chosen = choose_distinct(candidates)
         if len(chosen) < ROUTE_COUNT:
-            candidates += [r for found in pool.map(detour, DETOUR_ROUNDS[1]) for r in found]
+            candidates += [r for found in pool.map(detour, EXTRA_DETOURS) for r in found]
             chosen = choose_distinct(candidates)
     return chosen

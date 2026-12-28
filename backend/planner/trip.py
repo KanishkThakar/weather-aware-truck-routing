@@ -127,6 +127,7 @@ def plan_trip(origin, destination, departure, load_lb, every_miles):
         raise PlannerError("The departure time is in the past.")
 
     results = []
+    names = routing.names(routes)
     for number, (route, miles) in enumerate(zip(routes, marks)):
         checkpoints = []
         for mile, covered in zip(miles, miles_covered(miles)):
@@ -141,6 +142,7 @@ def plan_trip(origin, destination, departure, load_lb, every_miles):
         results.append(
             {
                 "id": number,
+                "name": names[number],
                 "route": route,
                 "checkpoints": checkpoints,
                 "summary": summary,
@@ -167,7 +169,7 @@ def _route_json(result, rank):
     return {
         "id": result["id"],
         "rank": rank,
-        "name": route.name,
+        "name": result["name"],
         "miles": round(route.miles, 1),
         "hours": round(route.hours, 3),
         "arrival": result["checkpoints"][-1].eta.isoformat(),

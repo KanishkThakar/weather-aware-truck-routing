@@ -24,8 +24,8 @@ small { color: var(--soft); font-weight: 400; }
 .place li:hover, .place li[aria-selected="true"] { background: #e8eef6; }
 .pair { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; }
 fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-legend { float: left; margin-right: 4px; }
-.chip { position: relative; }
+legend { margin-bottom: 5px; }
+.chip { position: relative; flex: 1; text-align: center; }
 .chip input { position: absolute; opacity: 0; inset: 0; }
 .chip span { display: block; padding: 5px 12px; border: 1px solid #b9c2ca; border-radius: 6px; background: #fff; cursor: pointer; }
 .chip input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }

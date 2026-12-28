@@ -67,8 +67,8 @@ export class HeatPainter {
           if (this.cells[slot + n] >= 0) total += this.weights[slot + n] = Math.exp(-nearest[n] * 2.5) + 1e-9;
         }
         for (let n = 0; n < NEIGHBOURS; n++) this.weights[slot + n] /= total;
-        // Solid inside the corridor, fading out where there is no data to show.
-        this.alpha[pixel] = Math.min(Math.max((1.15 - Math.sqrt(nearest[0])) / 0.6, 0), 1);
+        // Solid where grid points surround a pixel, fading out where they run thin.
+        this.alpha[pixel] = Math.min(Math.max((total - 0.12) / 0.7, 0), 1);
       }
     }
   }

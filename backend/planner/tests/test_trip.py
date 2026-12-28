@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from django.test import SimpleTestCase
 
-from planner import trip
+from planner import routing, trip
 from planner.errors import PlannerError
 from planner.risk import Level
 
@@ -128,9 +128,9 @@ class PlanTrip(SimpleTestCase):
 
 
 class RouteNames(SimpleTestCase):
-    def test_named_after_its_main_highways(self):
-        route = straight_route(100, 2)
-        route.highways = Counter({"I-80": 60, "US-6": 25, "I-76": 5})
-        self.assertEqual(route.name, "Via I-80 and US-6")
-        route.highways = Counter()
-        self.assertEqual(route.name, "Local roads")
+    def test_named_by_main_highway_and_what_sets_each_apart(self):
+        a, b, c = (straight_route(100, 2) for _ in range(3))
+        a.highways = Counter({"I-84": 60, "I-90": 35})
+        b.highways = Counter({"I-84": 60, "I-82": 25, "I-90": 10})
+        c.highways = Counter()
+        self.assertEqual(routing.names([a, b, c]), ["Via I-84 and I-90", "Via I-84 and I-82", "Local roads"])
