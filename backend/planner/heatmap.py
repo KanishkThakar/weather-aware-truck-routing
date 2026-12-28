@@ -5,7 +5,7 @@ from math import ceil, cos, floor, radians
 
 from . import weather
 from .geo import miles_between
-from .risk import assess
+from .risk import RAIN_IN_HR, SNOW_IN_HR, WIND_MPH, assess
 
 HOURS = 48
 MAX_POINTS = 130  # each one counts against the free weather service's daily limit
@@ -52,4 +52,10 @@ def build(lines, departure, load_lb):
                 "snow": [round(r.snow_in_hr, 2) for r in readings],
             }
         )
-    return {"departure": departure.isoformat(), "hours": HOURS, "step_miles": round(step, 1), "cells": cells}
+    return {
+        "departure": departure.isoformat(),
+        "hours": HOURS,
+        "step_miles": round(step, 1),
+        "bounds": {"wind": WIND_MPH, "rain": RAIN_IN_HR, "snow": SNOW_IN_HR},
+        "cells": cells,
+    }
