@@ -55,7 +55,7 @@ Tests:
 ## Limits
 
 - ETAs are driving time only. They do not include rest breaks required by hours-of-service rules.
-- Valhalla, OSRM, Photon and Open-Meteo are used through free public servers with fair-use limits. A busy period gives a clear message, not a wrong answer. Real use would need hosted or paid versions.
+- Valhalla, OSRM, Photon and Open-Meteo are used through free public servers with fair-use limits. If Valhalla is busy, OSRM's general road profile stands in and the page says so. Real use would need hosted or paid versions.
 - Some trips have fewer than three sensible truck routes. The app then shows the ones that exist.
 - Forecast skill drops after a few days, and departures are limited to 12 days ahead.
 - The heatmap grid is coarser on long trips, so a checkpoint's own reading is the more exact one.

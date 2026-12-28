@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.test import SimpleTestCase
 
@@ -65,3 +65,35 @@ class ChoosingRoutes(SimpleTestCase):
         for destination in ((40.001, -100), (48, 2)):
             with self.subTest(destination=destination), self.assertRaises(PlannerError):
                 routing.find_routes((40, -100), destination, 0)
+
+
+class WhenTheTruckRouterIsBusy(SimpleTestCase):
+    osrm = {
+        "code": "Ok",
+        "routes": [
+            {
+                "geometry": "_p~iF~ps|U_ulLnnqC",
+                "legs": [{"steps": [{"distance": 160_934.4, "duration": 7200, "ref": "I 80; US 6"}]}],
+            }
+        ],
+    }
+
+    def find(self, status):
+        busy = Mock(ok=False, status_code=status)
+        with (
+            patch("planner.routing.time.sleep"),
+            patch("planner.routing.requests.post", return_value=busy) as post,
+            patch("planner.routing.requests.get", return_value=Mock(json=lambda: self.osrm)),
+        ):
+            return routing._valhalla([(38.5, -120.2), (40.7, -120.95)], 0), post.call_count
+
+    def test_the_general_router_stands_in_and_says_so(self):
+        for status, tries in ((429, 3), (503, 1)):
+            with self.subTest(status=status):
+                (route,), calls = self.find(status)
+                self.assertEqual((round(route.miles), route.hours, route.truck_profile), (100, 2, False))
+                self.assertEqual((route.highways["I-80"], calls), (100, tries))
+
+    def test_no_route_is_an_error_not_a_fallback(self):
+        with self.assertRaises(PlannerError):
+            self.find(400)

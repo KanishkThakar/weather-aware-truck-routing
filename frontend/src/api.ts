@@ -20,6 +20,7 @@ export type Route = {
   id: number;
   rank: number;
   name: string;
+  truck_profile: boolean;
   miles: number;
   hours: number;
   arrival: string;

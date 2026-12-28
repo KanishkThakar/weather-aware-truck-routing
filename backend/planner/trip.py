@@ -170,6 +170,7 @@ def _route_json(result, rank):
         "id": result["id"],
         "rank": rank,
         "name": result["name"],
+        "truck_profile": route.truck_profile,
         "miles": round(route.miles, 1),
         "hours": round(route.hours, 3),
         "arrival": result["checkpoints"][-1].eta.isoformat(),

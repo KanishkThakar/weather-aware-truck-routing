@@ -20,6 +20,9 @@ export function Results({ plan, selected, onSelect, stale }: Props) {
         ))}
       </ul>
       {plan.routes.length < 3 && <p className="note">Only {plan.routes.length} sensible truck route{plan.routes.length > 1 ? "s exist" : " exists"} for this trip.</p>}
+      {plan.routes.some((r) => !r.truck_profile) && (
+        <p className="note">The truck router was busy, so some roads come from a general router. Check them for truck restrictions.</p>
+      )}
       <Checkpoints route={route} />
       <p className="note">
         Times are driving time only and do not include rest stops. Risk uses sustained wind; gusts are listed for
