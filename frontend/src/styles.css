@@ -84,6 +84,7 @@ th, td { padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line); white-spa
   .app { display: flex; flex-direction: column; height: auto; }
   .panel { border-right: 0; overflow: visible; padding: 18px 16px; }
   .stage { height: 88dvh; order: 2; }
+  .timeline { bottom: 46px; }
   .row { flex-wrap: wrap; }
   .metrics { width: 100%; }
   .metrics button { flex: 1; padding: 8px 2px; }

@@ -33,7 +33,7 @@ export function MapView({ plan, heat, selected, onSelect, hour, metric }: Props)
   useEffect(() => {
     let created: MapLibre;
     try {
-      created = new maplibregl.Map({ container: box.current!, style: STYLE, center: [-96, 39.5], zoom: 3.6 });
+      created = new maplibregl.Map({ container: box.current!, style: STYLE, center: [-96, 39.5], zoom: 3.6, attributionControl: { compact: true } });
     } catch {
       setFailed(true); // no WebGL; the route cards still work
       return;
@@ -156,8 +156,9 @@ function useRoutes(map: MapLibre | null, plan: Plan | null, selected: number) {
     if (!map || !plan) return;
     const bounds = new maplibregl.LngLatBounds();
     for (const r of plan.routes) for (const p of r.line) bounds.extend(p);
-    const tall = map.getContainer().clientHeight > 500;
-    map.fitBounds(bounds, { padding: { top: 50, left: 50, right: 60, bottom: tall ? 220 : 60 }, duration: 800 });
+    // Keep the routes clear of the timeline panel that floats over the bottom of the map.
+    const panel = document.querySelector<HTMLElement>(".timeline")?.offsetHeight ?? 0;
+    map.fitBounds(bounds, { padding: { top: 50, left: 50, right: 60, bottom: panel + 50 }, duration: 800 });
   }, [map, plan]);
 }
 
